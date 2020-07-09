@@ -1,0 +1,163 @@
+# General Objects
+
+## `Program`
+Represents an ESP program.
+
+**Fields:**
+* `name` (`CharField`)
+  * e.g. `"Spark"`
+* `edition` (`CharField`)
+  * e.g. `"2020"`
+* `student_reg_open` (`BooleanField`)
+  * Represents whether a new student can begin registration for the program. 
+* `student_reg_status` (`CharField`)
+  * Choices are [`RegStatusOptions`](#RegStatusOptions)
+* `url` (property, `string`)
+  * The URL that should be used for a given program, derived from `name` and `edition`
+
+**Functions:**
+
+## `Class`
+Represents a class for a program. 
+
+**Fields:**
+* `title` (`CharField`)
+* `description` (`TextField`)
+* `capacity`  (`PositiveIntegerField`)
+* `program` ([`Program`](#Program))
+
+## `Section`
+Represents a section of a class.
+
+**Fields:**
+* `clazz` ([`Class`](#Class))
+* `number` (`PositiveIntegerField`)
+* `program` (property, [`Program`](#Program))
+  * The`Program` associated with `clazz`
+* num_students (property, `int`)
+  * The number of students enrolled in the section
+
+**Constraints:**
+* `clazz` and `number` are a unique pair
+* `number_nonzero`: `number` > 0
+
+## `Timeslot`
+A Timeslot is a date x duration block during which a program is happening. The duration should be the smallest denomination of time that schedule offsets need to be able to accommodate.
+
+Examples:
+A Splash where all classes are multiples of an hour may have 19 timeslots
+* 2019/11/16 10:00–11:00, 11:00–12:00, and so on (for a total of 10)
+* 2019/11/17 09:00–10:00, 10:00–11:00, and so on (for a total of 9)
+
+An HSSP with 1-hour and 1.5-hour classes may have 42 timeslots (6 timeslots/day x 7 days/program)
+* 2020/02/29 13:00–13:30, 13:30–14:00, ... , 15:30–16:00 (total of 6)
+* and repeated for 2020/03/07, and so on (for 7 Saturdays)
+
+**Fields:**
+* `start` (`DateTimeField`)
+* `end` (`DateTimeField`)
+* `program` ([`Program`](#Program))
+
+**Constraints:**
+* `start`, `end`, and `program` form a unique trio
+* `start_lt_end`: `start < end`
+* Durations are constant for a given program _(not implemented yet)_
+* Times are only a fixed set of values (e.g. on the hour/half hour) _(not implemented yet)_
+* `start` and `end` are in the same day _(not implemented yet)_
+
+## `ScheduledBlock`
+A ScheduledBlock represents a section of a class scheduled at a timeslot of a program in a particular classroom.
+
+A 2-hour section scheduled in a program with 1-hour timeslot durations would be represented by two ScheduledBlock objects. A 1.5-hour section scheduled in a program with half-hour timeslot durations would be represented by three ScheduledBlock objects.
+
+## `StudentRegistration`
+Represents the relationship between a student and a program, and everything that is a part of that.
+
+**Fields:**
+* `student` ([`ESPUser`](#ESPUser))
+* `program` ([`Program`](#Program))
+* `student_reg_status` (`CharField`)
+  * Choices are [`RegStatusOptions`](#RegStatusOptions)
+* `update_profile_check` (`BooleanField`)
+  * Whether the student has updated their profile as a part of registration
+* `emergency_info_check` (`BooleanField`)
+  * Whether the student has filled out the emergency contact information
+* `liability_check` (`BooleanField`)
+  * Whether the student has filled out the liability waiver
+* `medliab_check` (`BooleanField`)
+  * Whether the student has filled out the medical liability waiver
+* `availability_check` (`BooleanField`)
+  * Whether the student has filled out their availability
+* `payment_check` (`BooleanField`)
+  * Whether the student has taken care of payment for the program
+* `classes` (property, [`Class`](#Class) queryset)
+  * QuerySet of classes the student is enrolled in
+
+**Constraints:**
+* `student` and `program` form a unique pair
+* `student.is_student == True`
+  
+
+## `StudentClassRegistration`
+
+**Fields:**
+
+## `TeacherRegistration`
+
+**Fields:**
+
+## `TeacherClassRegistration`
+
+**Fields:**
+
+# User Objects
+
+## `ESPUser`
+This inherits from `django.contrib.auth.models.AbstractUser`. It is the type that is used for authentication. Every user on the website has an `ESPUser` object that represents their account. 
+
+Fields inherited from `AbstractUser`:
+* `username` (`CharField`)
+* `first_name` (`CharField`)
+* `last_name` (`CharField`)
+* `email` (`EmailField`)
+* `is_staff` (`BooleanField`)
+  * Whether the user has access to the admin panel
+* `is_superuser` (`BooleanField`)
+  * Whether the user can edit objects in the admin panel
+* `is_student` (property, `boolean`)
+  * Whether the user has an attached `student_profile`
+* `is_teacher` (property, `boolean`)
+  * Whether the user has an attached `teacher_profile`
+* `profile` (property, [`Profile`](#Profile))
+  * The connected `Profile` object
+
+Constraints:
+* `staff_equals_superuser` (`user.is_staff == user.is_superuser`)
+* Object can have a student profile or a teacher profile, but not both (defined in `clean`)
+
+## `Profile`
+This is an abstract class. All user types inherit from it.
+
+Fields:
+* `phone_number` (`CharField`)
+* `pronouns` (`CharField`)
+* `city` (`CharField`)
+* `state` (`CharField`)
+* `country` (`CharField`)
+
+### `StudentProfile`
+This inherits from `Profile`. It contains all the fields that only students have. 
+
+Fields:
+* `user` (`OneToOneField` mapped to `ESPUser`, to connect the user and the profile)
+* `date_of_birth` (`DateField`)
+* `grad_year`  (`IntegerField`)
+* `school` (`CharField`)
+
+### `TeacherProfile`
+* `user` (`OneToOneField` mapped to `ESPUser`, to connect the user and the profile)
+* `affiliation` (`CharField`)
+
+# Text Choices
+
+## `RegStatusOptions`
