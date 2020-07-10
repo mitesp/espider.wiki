@@ -1,3 +1,28 @@
+# Table of Contents
+- [General Objects](#general-objects)
+  * [`Program`](#-program-)
+  * [`Class`](#-class-)
+  * [`Section`](#-section-)
+  * [`Timeslot`](#-timeslot-)
+  * [`ScheduledBlock`](#-scheduledblock-)
+  * [`StudentRegistration`](#-studentregistration-)
+  * [`StudentClassRegistration`](#-studentclassregistration-)
+  * [`TeacherRegistration`](#-teacherregistration-)
+  * [`TeacherClassRegistration`](#-teacherclassregistration-)
+- [User Objects](#user-objects)
+  * [`ESPUser`](#-espuser-)
+  * [`Profile`](#-profile-)
+    + [`StudentProfile`](#-studentprofile-)
+    + [`TeacherProfile`](#-teacherprofile-)
+- [Text Choices](#text-choices)
+  * [`RegStatusOptions`](#-regstatusoptions-)
+- [Understanding the Code](#understanding-the-code)
+  * [Field Types](#field-types)
+  * [Meta](#meta)
+
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+
+
 # General Objects
 
 ## `Program`
@@ -61,9 +86,9 @@ An HSSP with 1-hour and 1.5-hour classes may have 42 timeslots (6 timeslots/day 
 **Constraints:**
 * `start`, `end`, and `program` form a unique trio
 * `start_lt_end`: `start < end`
-* Durations are constant for a given program _(not implemented yet)_
-* Times are only a fixed set of values (e.g. on the hour/half hour) _(not implemented yet)_
-* `start` and `end` are in the same day _(not implemented yet)_
+* Durations are constant for a given program
+* Times are only a fixed set of values (e.g. on the hour/half hour)
+* `start` and `end` are in the same day
 
 ## `ScheduledBlock`
 A ScheduledBlock represents a section of a class scheduled at a timeslot of a program in a particular classroom.
