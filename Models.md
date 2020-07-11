@@ -124,16 +124,49 @@ Represents the relationship between a student and a program, and everything that
   
 
 ## `StudentClassRegistration`
+Represents the relationship between a student(/studentreg) and a class section. If an object exists, the student is registered for that section.
 
 **Fields:**
+* `studentreg` ([`StudentRegistration`](#StudentRegistration))
+* `section` ([`Section`](#Section))
+* `student` (property, [`ESPUser`](#ESPUser))
+  * The student connected to the `StudentRegistration` object
+* `program` (property, [`Program`](#Program))
+  * The program connected to the `StudentRegistration` object
+
+**Constraints:**
+* `studentreg` and `section` form a unique pair
+* `studentreg.program == section.program`
 
 ## `TeacherRegistration`
+Represents the relationship between a teacher and a program, and everything that is a part of that.
 
 **Fields:**
+* `teacher` ([`ESPUser`](#ESPUser))
+* `program` ([`Program`](#Program))
+* `update_profile_check` (`BooleanField`)
+  * Whether the student has updated their profile as a part of registration
+* `classes` (property, [`Class`](#Class) queryset)
+  * QuerySet of classes the student is registered to teach for
+
+**Constraints:**
+* `teacher` and `program` form a unique pair
+* `teacher.is_teacher == True`
 
 ## `TeacherClassRegistration`
+Represents the relationship between a teacher(/teacherreg) and a class. If an object exists, the teacher is registered to teach for that class.
 
 **Fields:**
+* `teacherreg` ([`TeacherRegistration`](#TeacherRegistration))
+* `clazz` ([`Class`](#Class))
+* `teacher` (property, [`ESPUser`](#ESPUser))
+  * The teacher connected to the `TeacherRegistration` object
+* `program` (property, [`Program`](#Program))
+  * The program connected to the `TeacherRegistration` object
+
+**Constraints:**
+* `teacherreg` and `clazz` form a unique pair
+* `teacherreg.program == clazz.program`
 
 # User Objects
 
@@ -186,6 +219,13 @@ Fields:
 # Text Choices
 
 ## `RegStatusOptions`
+This is all possible student registration status options. 
+* CLASS_PREFERENCES (lottery selections)
+* FROZEN_PREFERENCES (after lottery deadline, before FCFS opens)
+* CHANGE_CLASSES (FCFS)
+* PRE_PROGRAM (after FCFS deadline)
+* DAY_OF (day of the program)
+* POST_PROGRAM (after the program)
 
 # Understanding the Code
 
