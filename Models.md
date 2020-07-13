@@ -145,9 +145,9 @@ Represents the relationship between a teacher and a program, and everything that
 * `teacher` ([`ESPUser`](#ESPUser))
 * `program` ([`Program`](#Program))
 * `update_profile_check` (`BooleanField`)
-  * Whether the student has updated their profile as a part of registration
+  * Whether the teacher has updated their profile as a part of registration
 * `classes` (property, [`Class`](#Class) queryset)
-  * QuerySet of classes the student is registered to teach for
+  * QuerySet of classes the teacher is registered to teach for
 
 **Constraints:**
 * `teacher` and `program` form a unique pair
@@ -226,9 +226,63 @@ This is all possible student registration status options.
 * PRE_PROGRAM (after FCFS deadline)
 * DAY_OF (day of the program)
 * POST_PROGRAM (after the program)
+* EMPTY (only on the frontend, used to initialize the variable)
 
 # Understanding the Code
 
 ## Field Types
+Full reference can be found [here](https://docs.djangoproject.com/en/3.0/ref/models/fields/#field-types).
+
+### Standard Types
+* `AutoField`
+  * Integer field that increments on each new element
+  * Used by IDs, probably not necessary to use directly
+* `BooleanField` (equivalent to python `boolean`)
+* `CharField` (equivalent to python `string`)
+* `DateField`
+* `DateTimeField`
+* `DurationField` (for storing periods of time)
+* `EmailField`
+* `FileField` (for file uploads)
+* `FloatField`
+* `ImageField` (`FileField` but only images)
+* `IntegerField`
+* `PositiveIntegerField`
+  * includes `0` as an option
+* `SlugField`
+  * Basically a URL-friendly `string` (e.g. no spaces)
+* `TextField` (for large amounts of text)
+* `TimeField`
+* `URLField`
+
+### Special Types
+* `ForeignKey`
+  * Allows the db to store a reference to another model
+  * Parameter:
+    * `to` (the main required parameter): what model to reference
+    * `on_delete`: what to do if the reference model is deleted
+      * This is usually `models.CASCADE`
+    * `related_name`: how to reference the collection of objects connected to the model being referenced, with a backwards reference
+      * e.g. if a `Tag` has an `Article` foreign key, and `related_name=tags`, then `article.tags` references all the tags connected to an article
+      * default is `[modelname]_set`
+    * `related_query_name`: analogous to `related_name` but for queries
+      * e.g. `Article.objects.filter(tag__name="important")`
+* `OneToOneField`
+  * Essentially a `ForeignKey`, but forces a one-to-one relationship, and using backwards references returns only one object
 
 ## Meta
+Full reference can be found [here](https://docs.djangoproject.com/en/3.0/ref/models/options/).
+
+* `verbose_name`
+  * Human-readable name for the object
+  * Defaults to converting camel case to spaced case
+* `verbose_name_plural`
+  * Human-readable plural for the object
+  * Defaults to `verbose_name + "s"`
+* `unique_together`
+  * Tuple/list of tuples of fields in the object that together form a unique collection
+  * e.g. `Section` has a `unique_together` of `clazz` and `number`, so no other `Section` can have the same `clazz`-`number` pair
+* `ordering`
+  * Tuple/list of fields, in order of priority of how to default-order these objects in the admin panel/querysets
+* `constraints`
+  * A list of [constraints](https://docs.djangoproject.com/en/3.0/ref/models/constraints/) to define on the model. 
